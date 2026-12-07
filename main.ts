@@ -524,7 +524,7 @@ const VIEWS = [
   { perm: PERM_Z, map: MAP_Z },
 ];
 
-function solveCube(facelets, improveBudget) {
+function solveCube(facelets, improveBudget, viewCap) {
   const base = fromFacelets(facelets);
   nodeBudget = Number.MAX_SAFE_INTEGER;
   searchCap = Number.MAX_SAFE_INTEGER;
@@ -562,7 +562,7 @@ function solveCube(facelets, improveBudget) {
       for (const vi of order) {
         const v = views6[vi];
         if (phase1LowerBound(v.cubie) >= target) continue;
-        searchCap = Math.min(nodeBudget, nodeCount + 1200000);
+        searchCap = Math.min(nodeBudget, nodeCount + viewCap);
         let sol = null;
         try { sol = searchExact(v.cubie, target); } catch (e) { if (e === CAP_OUT) continue; throw e; }
         if (sol !== null) {
@@ -586,13 +586,14 @@ function solveCube(facelets, improveBudget) {
 // ---------------------------------------------------------------------------
 
 const MOVE_NAME = (m) => FACES[(m / 3) | 0] + ['', '2', "'"][m % 3];
-const IMPROVE_BUDGET_PER_CUBE = 2000000;
+const IMPROVE_BUDGET_PER_CUBE = 6000000;
+const IMPROVE_VIEW_CAP = 3000000;
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 for (const id of readdirSync(I).sort()) {
   const facelets = readFileSync(join(I, id, 'cube.txt'), 'utf8').trim();
-  const moves = solveCube(facelets, IMPROVE_BUDGET_PER_CUBE);
+  const moves = solveCube(facelets, IMPROVE_BUDGET_PER_CUBE, IMPROVE_VIEW_CAP);
   mkdirSync(join(O, id), { recursive: true });
   writeFileSync(join(O, id, 'solution.txt'), moves.map(MOVE_NAME).join(' ') + '\n');
 }
